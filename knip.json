@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "playwright": {
+        "config": ["e2e/playwright.config.ts"],
+        "entry": ["e2e/*.spec.ts", "e2e/*.screenshots.ts"]
+      },
+      "entry": ["e2e/docsReporter.ts"],
+      "project": ["e2e/**/*.ts"]
+    },
+    "shared": {
+      "project": ["src/**/*.ts"]
+    },
+    "server": {
+      "entry": ["scripts/*.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts"]
+    },
+    "client": {
+      "entry": ["src/main.tsx"],
+      "project": ["src/**/*.{ts,tsx}"]
+    }
+  }
+}

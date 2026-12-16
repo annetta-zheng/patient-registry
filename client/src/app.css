@@ -1,0 +1,72 @@
+body {
+  background: var(--mantine-color-gray-0);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 1000;
+  padding: 8px 12px;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-white);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.skip-link:focus {
+  left: 8px;
+}
+
+/* Focus is moved here on navigation for screen readers; it is not a control, so no ring. */
+#main-content:focus {
+  outline: none;
+}
+
+.patient-row {
+  cursor: pointer;
+}
+
+/* The whole row is clickable, but the name link is the one keyboard users reach. */
+.patient-row:focus-within {
+  background: var(--mantine-color-cyan-0);
+}
+
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border-radius: var(--mantine-radius-sm);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-sm);
+  color: inherit;
+}
+
+.sort-button:hover {
+  background: var(--mantine-color-gray-1);
+}
+
+.detail-term {
+  color: var(--mantine-color-gray-7);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.detail-value {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* A long name or address without spaces wraps instead of pushing the page sideways. */
+.long-text,
+.detail-value {
+  overflow-wrap: anywhere;
+}
+
+/* The list does not wrap, so a very long name or place is cut short there with an ellipsis. */
+.patient-name-cell,
+.patient-location-cell {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

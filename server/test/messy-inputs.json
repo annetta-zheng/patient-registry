@@ -1,0 +1,866 @@
+{
+  "notice": "Fictional data. Messy patient inputs that the API tests send one by one, each with the outcome the app must give. None of them is in the seeded roster (patients.json). No record describes a real person.",
+  "referenceDate": "2026-12-15",
+  "groups": {
+    "missing": "Saved, and reported as incomplete",
+    "repaired": "Saved after normalizing",
+    "unusual-valid": "Unusual but valid: saved exactly as sent",
+    "rejected": "Rejected: 400 with a message on the named field",
+    "corrupted": "Corrupted: 400 in the shared error format, never a 500"
+  },
+  "cases": [
+    {
+      "id": "01-names-only",
+      "group": "missing",
+      "label": "First and last name only: saved as an Inquiry, missing date of birth and address",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Ava",
+          "lastName": "Martinez"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Ava",
+          "middleName": null,
+          "lastName": "Martinez",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        },
+        "missingForActive": [
+          "dateOfBirth",
+          "address.line1",
+          "address.postalCode",
+          "address.city",
+          "address.state"
+        ]
+      }
+    },
+    {
+      "id": "02-name-and-zip",
+      "group": "missing",
+      "label": "A name and a ZIP code, nothing else: saved with the ZIP code only",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Liam",
+          "lastName": "Chen",
+          "address": {
+            "postalCode": "90012"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Liam",
+          "middleName": null,
+          "lastName": "Chen",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "90012"
+          }
+        },
+        "missingForActive": ["dateOfBirth", "address.line1", "address.city", "address.state"]
+      }
+    },
+    {
+      "id": "03-onboarding-no-street",
+      "group": "missing",
+      "label": "Onboarding with date of birth, city, state and ZIP but no street: saved, missing the street",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Sofia",
+          "lastName": "Hernandez",
+          "dateOfBirth": "2015-06-21",
+          "status": "Onboarding",
+          "address": {
+            "city": "Long Beach",
+            "state": "CA",
+            "postalCode": "90802"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Sofia",
+          "middleName": null,
+          "lastName": "Hernandez",
+          "dateOfBirth": "2015-06-21",
+          "status": "Onboarding",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": "Long Beach",
+            "state": "CA",
+            "postalCode": "90802"
+          }
+        },
+        "missingForActive": ["address.line1"]
+      }
+    },
+    {
+      "id": "04-empty-middle-name",
+      "group": "missing",
+      "label": "Middle name sent as an empty string: saved as no middle name",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Noah",
+          "middleName": "",
+          "lastName": "Kim",
+          "dateOfBirth": "2016-09-03",
+          "status": "Onboarding",
+          "address": {
+            "line1": "455 E Ocean Blvd",
+            "city": "Long Beach",
+            "state": "CA",
+            "postalCode": "90802"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Noah",
+          "middleName": null,
+          "lastName": "Kim",
+          "dateOfBirth": "2016-09-03",
+          "status": "Onboarding",
+          "address": {
+            "line1": "455 E Ocean Blvd",
+            "line2": null,
+            "city": "Long Beach",
+            "state": "CA",
+            "postalCode": "90802"
+          }
+        },
+        "missingForActive": []
+      }
+    },
+    {
+      "id": "05-churned-name-only",
+      "group": "missing",
+      "label": "Churned with only a name, a family that dropped out early: saved",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Mia",
+          "lastName": "Johnson",
+          "status": "Churned"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Mia",
+          "middleName": null,
+          "lastName": "Johnson",
+          "dateOfBirth": null,
+          "status": "Churned",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        },
+        "missingForActive": [
+          "dateOfBirth",
+          "address.line1",
+          "address.postalCode",
+          "address.city",
+          "address.state"
+        ]
+      }
+    },
+    {
+      "id": "06-name-case-and-spaces",
+      "group": "repaired",
+      "label": "First name '  maya ' and last name 'OKAFOR': saved as Maya Okafor",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "  maya ",
+          "lastName": "OKAFOR",
+          "address": {
+            "postalCode": "90026"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Maya",
+          "middleName": null,
+          "lastName": "Okafor",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "90026"
+          }
+        }
+      }
+    },
+    {
+      "id": "07-lowercase-state",
+      "group": "repaired",
+      "label": "State 'ca': saved as CA",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Ethan",
+          "lastName": "Park",
+          "address": {
+            "city": "Anaheim",
+            "state": "ca",
+            "postalCode": "92805"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Ethan",
+          "middleName": null,
+          "lastName": "Park",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": "Anaheim",
+            "state": "CA",
+            "postalCode": "92805"
+          }
+        }
+      }
+    },
+    {
+      "id": "08-street-spacing",
+      "group": "repaired",
+      "label": "Street '  123  Main   St ': saved as '123 Main St'",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Isabella",
+          "lastName": "Lopez",
+          "address": {
+            "line1": "  123  Main   St ",
+            "city": "Los Angeles",
+            "state": "CA",
+            "postalCode": "90012"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Isabella",
+          "middleName": null,
+          "lastName": "Lopez",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": "123 Main St",
+            "line2": null,
+            "city": "Los Angeles",
+            "state": "CA",
+            "postalCode": "90012"
+          }
+        }
+      }
+    },
+    {
+      "id": "09-zip-spaces",
+      "group": "repaired",
+      "label": "ZIP code ' 90012 ': saved as '90012'",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Elijah",
+          "lastName": "Brooks",
+          "address": {
+            "postalCode": " 90012 "
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Elijah",
+          "middleName": null,
+          "lastName": "Brooks",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "90012"
+          }
+        }
+      }
+    },
+    {
+      "id": "10-trailing-tab-newline",
+      "group": "repaired",
+      "label": "Last name 'Reyes' followed by a tab and a newline: saved as 'Reyes'",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Camila",
+          "lastName": "Reyes\t\n"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Camila",
+          "middleName": null,
+          "lastName": "Reyes",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        }
+      }
+    },
+    {
+      "id": "11-apostrophe-particle-hyphen",
+      "group": "unusual-valid",
+      "label": "D'Angelo de la Cruz Smith-Jones: apostrophe, lower-case particle and hyphen kept",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "D'Angelo",
+          "middleName": "de la Cruz",
+          "lastName": "Smith-Jones"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "D'Angelo",
+          "middleName": "de la Cruz",
+          "lastName": "Smith-Jones",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        }
+      }
+    },
+    {
+      "id": "12-accents",
+      "group": "unusual-valid",
+      "label": "José Nguyễn: accented letters kept",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "José",
+          "lastName": "Nguyễn"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "José",
+          "middleName": null,
+          "lastName": "Nguyễn",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        }
+      }
+    },
+    {
+      "id": "13-zip-plus-four",
+      "group": "unusual-valid",
+      "label": "ZIP+4 90012-1234: kept in full",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Harper",
+          "lastName": "Wilson",
+          "address": {
+            "city": "Los Angeles",
+            "state": "CA",
+            "postalCode": "90012-1234"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Harper",
+          "middleName": null,
+          "lastName": "Wilson",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": "Los Angeles",
+            "state": "CA",
+            "postalCode": "90012-1234"
+          }
+        }
+      }
+    },
+    {
+      "id": "14-markup-and-sql",
+      "group": "unusual-valid",
+      "label": "Markup and SQL in the names: stored and returned as plain text",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "<b>Zoe</b>",
+          "lastName": "Robert'); DROP TABLE patients;--"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "<b>Zoe</b>",
+          "middleName": null,
+          "lastName": "Robert'); DROP TABLE patients;--",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        }
+      }
+    },
+    {
+      "id": "15-leap-day",
+      "group": "unusual-valid",
+      "label": "Date of birth 2020-02-29, a real leap day",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Leo",
+          "lastName": "Adams",
+          "dateOfBirth": "2020-02-29"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Leo",
+          "middleName": null,
+          "lastName": "Adams",
+          "dateOfBirth": "2020-02-29",
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": null
+          }
+        }
+      }
+    },
+    {
+      "id": "16-same-as-roster-patient",
+      "group": "unusual-valid",
+      "label": "Same name and date of birth as the first Active patient in patients.json: the duplicate check warns, and it is still saved as a second record",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Tony",
+          "lastName": "Robertson",
+          "dateOfBirth": "2017-10-13",
+          "address": {
+            "postalCode": "92801"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Tony",
+          "middleName": null,
+          "lastName": "Robertson",
+          "dateOfBirth": "2017-10-13",
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "92801"
+          }
+        },
+        "possibleDuplicates": 1,
+        "sameNameAndDateOfBirth": 2
+      }
+    },
+    {
+      "id": "29-junk-test-test",
+      "group": "unusual-valid",
+      "label": "Junk inquiry 'Test Test' with ZIP 00000: saved, as validation checks format only, and deletable",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Test",
+          "lastName": "Test",
+          "address": {
+            "postalCode": "00000"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Test",
+          "middleName": null,
+          "lastName": "Test",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "00000"
+          }
+        },
+        "placeholderZip": true,
+        "thenDelete": 204
+      }
+    },
+    {
+      "id": "30-junk-asdf-qwerty",
+      "group": "unusual-valid",
+      "label": "Junk inquiry 'Asdf Qwerty' with ZIP 12345: saved, as validation checks format only, and deletable",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Asdf",
+          "lastName": "Qwerty",
+          "address": {
+            "postalCode": "12345"
+          }
+        }
+      },
+      "expect": {
+        "status": 201,
+        "stored": {
+          "firstName": "Asdf",
+          "middleName": null,
+          "lastName": "Qwerty",
+          "dateOfBirth": null,
+          "status": "Inquiry",
+          "address": {
+            "line1": null,
+            "line2": null,
+            "city": null,
+            "state": null,
+            "postalCode": "12345"
+          }
+        },
+        "placeholderZip": true,
+        "thenDelete": 204
+      }
+    },
+    {
+      "id": "17-blank-first-name",
+      "group": "rejected",
+      "label": "First name of only spaces: first name is required",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "   ",
+          "lastName": "Turner"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["firstName"]
+      }
+    },
+    {
+      "id": "18-future-birth-date",
+      "group": "rejected",
+      "label": "Date of birth 2031-05-01: in the future",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Aria",
+          "lastName": "Scott",
+          "dateOfBirth": "2031-05-01"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["dateOfBirth"]
+      }
+    },
+    {
+      "id": "19-impossible-date",
+      "group": "rejected",
+      "label": "Date of birth 2019-02-30: not a real date",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Mateo",
+          "lastName": "Flores",
+          "dateOfBirth": "2019-02-30"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["dateOfBirth"]
+      }
+    },
+    {
+      "id": "20-day-first-date",
+      "group": "rejected",
+      "label": "Date of birth '14-05-2015', day first as in the source file: refused, not guessed",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Chloe",
+          "lastName": "Nguyen",
+          "dateOfBirth": "14-05-2015"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["dateOfBirth"]
+      }
+    },
+    {
+      "id": "21-unknown-state",
+      "group": "rejected",
+      "label": "State ZZ",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Henry",
+          "lastName": "Patel",
+          "address": {
+            "city": "Los Angeles",
+            "state": "ZZ",
+            "postalCode": "90013"
+          }
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["address.state"]
+      }
+    },
+    {
+      "id": "22-short-zip",
+      "group": "rejected",
+      "label": "ZIP code 9001",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Grace",
+          "lastName": "Ramirez",
+          "address": {
+            "city": "Los Angeles",
+            "state": "CA",
+            "postalCode": "9001"
+          }
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["address.postalCode"]
+      }
+    },
+    {
+      "id": "23-unknown-status",
+      "group": "rejected",
+      "label": "Status 'Pending'",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Jack",
+          "lastName": "Torres",
+          "status": "Pending"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["status"]
+      }
+    },
+    {
+      "id": "24-last-name-too-long",
+      "group": "rejected",
+      "label": "A last name of 101 characters",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Lily",
+          "lastName": "Featherstonehaugh-Featherstonehaugh-Featherstonehaugh-Featherstonehaugh-Featherstonehaugh-Featherstox"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["lastName"]
+      }
+    },
+    {
+      "id": "25-active-without-street",
+      "group": "rejected",
+      "label": "Active with no street: the error names the street as missing",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Lucas",
+          "lastName": "Rivera",
+          "dateOfBirth": "2014-03-08",
+          "status": "Active",
+          "address": {
+            "city": "Anaheim",
+            "state": "CA",
+            "postalCode": "92804"
+          }
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["address.line1"]
+      }
+    },
+    {
+      "id": "26-nul-in-name",
+      "group": "corrupted",
+      "label": "A NUL character inside a name",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Em\u0000ma",
+          "lastName": "Davis"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["firstName"]
+      }
+    },
+    {
+      "id": "27-wrong-types",
+      "group": "corrupted",
+      "label": "Date of birth sent as the number 20180309 and the address as one string",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "body": {
+          "firstName": "Owen",
+          "lastName": "Baker",
+          "dateOfBirth": 20180309,
+          "address": "123 Main St, Los Angeles, CA 90012"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "code": "VALIDATION_ERROR",
+        "fields": ["dateOfBirth", "address"]
+      }
+    },
+    {
+      "id": "28-truncated-json",
+      "group": "corrupted",
+      "label": "A request body cut off mid-JSON",
+      "request": {
+        "method": "POST",
+        "path": "/api/patients",
+        "rawBody": "{\"firstName\": \"Ella\", \"lastName\": \"Mor"
+      },
+      "expect": {
+        "status": 400,
+        "code": "BAD_REQUEST",
+        "fields": []
+      }
+    }
+  ]
+}

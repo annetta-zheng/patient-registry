@@ -1,0 +1,57 @@
+{
+  "name": "patient-records",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A web app for healthcare providers to enter and view fictional patient records.",
+  "license": "SEE LICENSE IN LICENSE",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "seed": "npm run seed -w server",
+    "test": "npm test -w shared && npm test -w server && npm test -w client",
+    "e2e": "npm run build && playwright test --config e2e",
+    "e2e:docs": "npm run build && E2E_DOCS=true playwright test --config e2e",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client && tsc -p e2e",
+    "build": "npm run build -w client",
+    "start": "npm run build && npm start -w server",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run test:coverage",
+    "test:coverage": "npm run test:coverage -w shared && npm run test:coverage -w server && npm run test:coverage -w client",
+    "arch": "depcruise shared server client --config .dependency-cruiser.cjs",
+    "report:unused": "knip",
+    "report:duplicates": "jscpd shared/src server/src server/scripts server/test client/src"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jscpd": "^5.4.3",
+    "knip": "^6.56.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
+  }
+}

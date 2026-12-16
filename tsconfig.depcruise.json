@@ -1,0 +1,7 @@
+{
+  "//": "Lets dependency-cruiser resolve TypeScript imports across all three workspaces.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "jsx": "react-jsx", "allowJs": true },
+  "include": ["shared", "server", "client"],
+  "exclude": ["**/node_modules", "**/dist", "**/coverage"]
+}
